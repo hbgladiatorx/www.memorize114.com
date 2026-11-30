@@ -207,6 +207,7 @@ function Settings({ onClose }) {
 // Sources and credits — some licences (Tanzil, CC BY) ask for attribution.
 const CREDITS = [
   ['Qurʾān text and font', 'نصّ القرآن والخط', 'King Fahd Glorious Qurʾān Printing Complex — Uthmanic Hafs script', 'مجمع الملك فهد لطباعة المصحف الشريف — خط حفص العثماني', 'https://qurancomplex.gov.sa'],
+  ['Muṣḥaf page and line of every word', 'موضع كل كلمة في صفحات المصحف وسطوره', 'Madīnah muṣḥaf, King Fahd Complex 1441 AH print (604 pages × 15 lines); word positions from the quran-qcf4 data by Mohamad Hajj Rabee (MIT)', 'مصحف المدينة، طبعة مجمع الملك فهد ١٤٤١هـ (٦٠٤ صفحات × ١٥ سطرًا)؛ مواضع الكلمات من بيانات quran-qcf4 لمحمد حاج ربيع (رخصة MIT)', 'https://github.com/MohamadHajjRabee/quran-qcf4'],
   ['Other muṣḥaf fonts', 'خطوط المصحف الأخرى', 'Hafs Smart and ʿUthmān Ṭāhā Naskh — KFGQPC; DigitalKhatt Madina — Amine Anane & Tarteel; Amiri Quran — Khaled Hosny; Aref Ruqaa — Alif Type. The last three under the SIL Open Font License', 'حفص الذكي ونسخ عثمان طه — مجمع الملك فهد؛ الخط الرقمي — أمين عنان وترتيل؛ أميري قرآن — خالد حسني؛ عارف رقعة — ألف تايب. والثلاثة الأخيرة برخصة الخطوط المفتوحة (OFL)', '/fonts/licences/README.txt'],
   ['English translation', 'الترجمة الإنجليزية', 'ʿAlī Qulī Qarāʾī, via Tanzil.net', 'علي قلي قرائي، عبر موقع تنزيل', 'https://tanzil.net/trans/'],
   ['Recitations', 'التلاوات', 'EveryAyah.com — Mishary al-ʿAfāsī, al-Ḥuṣarī, al-Minshāwī', 'موقع EveryAyah — مشاري العفاسي، الحُصَري، المنشاوي', 'https://everyayah.com'],

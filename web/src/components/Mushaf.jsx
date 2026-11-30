@@ -1,7 +1,9 @@
 // A miniature Madinah muṣḥaf page: the real words, laid out on the page's 15 lines,
-// coloured by verse. Line data (which lines each verse occupies) is from the
-// KFGQPC layout; where two verses share a line the break point is estimated.
-import { useLayoutEffect, useMemo, useRef } from 'react';
+// coloured by verse. Every word sits on its printed line (v.wl, from the KFGQPC
+// 1441 AH layout — see tools/layout/build.py).
+import { Fragment, useLayoutEffect, useMemo, useRef } from 'react';
+import { S } from '../lib/store.js';
+import { ts } from '../lib/i18n.jsx';
 import { toAr } from '../lib/arabic.js';
 import { D } from '../lib/data.js';
 
@@ -22,20 +24,17 @@ export function layoutPage(s, page) {
   const tokens = vs.flatMap((v) => [...v.n.map((n) => n.length + 1), 2]);
   const nLines = last.le - first.ls + 1;
   const cap = Math.max(18, tokens.reduce((a, b) => a + b, 0) / nLines);
-  let L = first.ls;
   vs.forEach((v) => {
-    if (L < v.ls) L = v.ls;
     v.w.forEach((w, i) => {
-      const len = v.n[i].length + 1;
-      if (lines[L - 1].chars + len > cap * 1.04 && L < v.le && lines[L - 1].items.length) L++;
+      const L = v.wl ? v.wl[i] : v.ls;
       lines[L - 1].items.push({ a: v.a, w, i });
-      lines[L - 1].chars += len;
+      lines[L - 1].chars += v.n[i].length + 1;
     });
-    lines[L - 1].items.push({ a: v.a, num: true });
-    lines[L - 1].chars += 2;
-    if (v.le > L && v.a !== last.a) L = v.le; // the next verse cannot start before this one's last line
+    lines[v.le - 1].items.push({ a: v.a, num: true });
+    lines[v.le - 1].chars += 2;
   });
-  lines.forEach((ln) => { ln.full = ln.kind === 'text' && ln.chars > cap * 0.72; });
+  // every printed line is justified edge to edge, except the centred opening pages 1–2
+  lines.forEach((ln) => { ln.full = ln.kind === 'text' && page > 2; });
   // pages 1–2 of the Madinah muṣḥaf are short ornamental pages: stop after the last line
   if (page <= 2) lines.length = last.le;
   return { lines, first, last, cap, juz: first.j };
@@ -90,6 +89,57 @@ export function MushafPage({ s, page, mode = 'text', focus, reveal, onPick }) {
         </div>
         <div className="mfoot"><span className="mpno">{toAr(page)}</span></div>
       </div>
+    </div>
+  );
+}
+
+// The sūrah as printed: page by page, each word on its own muṣḥaf line (v.wl). renderPart
+// draws one verse's words from..to (inclusive); a line holds the parts of every verse on it.
+export function SurahPages({ s, renderPart, refit }) {
+  const pages = useMemo(() => {
+    const out = [];
+    s.v.forEach((v) => {
+      let pg = out[out.length - 1];
+      if (!pg || pg.p !== v.p) { pg = { p: v.p, a: v.a, lines: [] }; out.push(pg); }
+      v.w.forEach((_, i) => {
+        const L = v.wl ? v.wl[i] : v.ls;
+        let ln = pg.lines[pg.lines.length - 1];
+        if (!ln || ln.L !== L) { ln = { L, parts: [] }; pg.lines.push(ln); }
+        const pt = ln.parts[ln.parts.length - 1];
+        if (pt && pt.v === v) pt.to = i; else ln.parts.push({ v, from: i, to: i });
+      });
+    });
+    return out;
+  }, [s]);
+  const box = useRef(null);
+  useLayoutEffect(() => {
+    const el = box.current; if (!el) return;
+    // largest size (up to the reader's Arabic size) at which every line fits its width
+    const fit = () => {
+      if (!el.clientWidth) return;
+      let size = S.settings.size || 30;
+      el.style.setProperty('--pfs', size + 'px');
+      let worst = 1;
+      el.querySelectorAll('.pline').forEach((ln) => { worst = Math.max(worst, ln.scrollWidth / ln.clientWidth); });
+      if (worst > 1.001) el.style.setProperty('--pfs', (size / worst) * 0.98 + 'px');
+    };
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(el);
+    document.fonts?.ready.then(fit); document.fonts?.addEventListener?.('loadingdone', fit);
+    return () => { ro.disconnect(); document.fonts?.removeEventListener?.('loadingdone', fit); };
+  }, [pages, refit, S.settings.size]);
+  return (
+    <div className="spages ayah" ref={box}>
+      {pages.map((pg, k) => (
+        <div key={pg.p} className={'spage' + (pg.p <= 2 ? ' centred' : '')}>
+          {k > 0 && <div className="pagebreak">{ts(`page ${pg.p}`, `الصفحة ${toAr(pg.p)}`)}</div>}
+          {pg.lines.map((ln) => (
+            <div key={ln.L} className="pline" data-line={ln.L}>
+              {ln.parts.map((pt) => <Fragment key={pt.v.a + '-' + pt.from}>{renderPart(pt.v, pt.from, pt.to, pt.to === pt.v.w.length - 1)}</Fragment>)}
+            </div>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }

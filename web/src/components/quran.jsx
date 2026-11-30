@@ -11,13 +11,15 @@ import { Icon, Seg, toast, useScrollActive } from './ui.jsx';
 
 /* ---------- one verse, word by word ---------- */
 // hidden: Set or (i)=>bool. peekable: tapping a hidden word reveals it in gold.
-export function Verse({ v, hidden, blank, miss, hint, anchor, diff, cur: curIdx, weak, onWord, noNum, onNum, peekable, resetKey }) {
+// part = [from, to]: draw only those words (a verse split across muṣḥaf lines)
+export function Verse({ v, hidden, blank, miss, hint, anchor, diff, cur: curIdx, weak, onWord, noNum, onNum, peekable, resetKey, part }) {
   const [peek, setPeek] = useState(() => new Set());
   useEffect(() => setPeek(new Set()), [v, resetKey]);
   const isHidden = (i) => (hidden ? (typeof hidden === 'function' ? hidden(i) : hidden.has(i)) : false);
   return (
     <span className="v" data-a={v.a} style={{ '--sec': v.color }}>
       {v.w.map((w, i) => {
+        if (part && (i < part[0] || i > part[1])) return null;
         const hid = isHidden(i) && !peek.has(i);
         const cls = ['w'];
         if (hid) { cls.push('hid'); if (blank && !(hint && hint.has(i))) cls.push('blank'); }

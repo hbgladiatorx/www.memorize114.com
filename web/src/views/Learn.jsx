@@ -5,6 +5,7 @@ import { cur, set } from '../lib/cur.js';
 import { t, ts, tq, nn, isAr, rich, richAr } from '../lib/i18n.jsx';
 import { Verse, SurahHead, SectionTag, VerseChips, Meaning, AudioBar, SurahPlayer, ReciteCheck, fadeHidden, Translit } from '../components/quran.jsx';
 import { Seg } from '../components/ui.jsx';
+import { SurahPages } from '../components/Mushaf.jsx';
 
 const STEPS = [
   ['read', 'Listen & read', 'استمع واقرأ', 'var(--teal)'],
@@ -133,15 +134,25 @@ function LearnSurah({ s }) {
   const f = cur.fade; const [playing, setPlaying] = useState(0);
   const labels = isAr() ? ['كاملة', '¼', '½', '¾', 'أوائل الحروف', 'فارغة'] : ['Full', '¼', '½', '¾', 'Initials', 'Blank'];
   const P = prog(s.n);
+  const lines = s.kind !== 'dua' && S.settings.mlines !== false && s.v[0]?.wl;
   let page = null;
   return (<>
     <div className="card topline" style={{ '--accent': 'var(--violet)' }}>
       <div className="row" style={{ marginBottom: 6 }}><Seg value={f} onChange={(x) => set({ fade: x })} options={labels.map((l, i) => [i, l])} /></div>
       <div className="tiny faint">{t('Recite the whole sūrah at each level. Tap a verse number to open it on its own; tap a gap to peek.', 'اقرأ السورة كاملة في كل مستوى. اضغط على رقم الآية لفتحها وحدها، وعلى الفراغ لتلقي نظرة.')}</div>
+      {s.kind !== 'dua' && <div className="row" style={{ marginTop: 8 }}>
+        <Seg value={lines ? 'lines' : 'flow'} onChange={(x) => { S.settings.mlines = x === 'lines'; persist('settings'); }}
+          options={[['lines', ts('Muṣḥaf lines', 'سطور المصحف')], ['flow', ts('Flowing', 'متّصل')]]} />
+        <span className="tiny faint">{lines ? ts('Each word on its line of the Madīnah muṣḥaf (1441 AH print)', 'كل كلمة في سطرها من مصحف المدينة (طبعة ١٤٤١هـ)') : ts('Larger text that wraps to the screen', 'نصّ أكبر يلتفّ مع الشاشة')}</span>
+      </div>}
     </div>
     <div className="card">
       <SurahPlayer s={s} onVerse={(a) => { setPlaying(a); if (a) document.querySelector(`.v[data-a="${a}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }} />
       <SurahHead s={s} />
+      {lines ? <SurahPages s={s} refit={f} renderPart={(v, from, to, end) => (
+        <span className={playing === v.a ? 'playing' : ''} style={{ display: 'contents' }}>
+          <Verse v={v} part={[from, to]} noNum={!end} hidden={fadeHidden(v, f === 5 ? 4 : f, s.n)} blank={f === 5} weak={f === 0 ? P.miss[v.a] : null} peekable resetKey={f} onNum={(a) => set({ mode: 'verse', verse: a, learnStep: 'read' })} />
+        </span>)} /> :
       <div className="ayah">
         {s.v.map((v) => {
           const mark = v.dua ? v.sec?.id : v.p;
@@ -159,7 +170,7 @@ function LearnSurah({ s }) {
             </div>}
           </span>);
         })}
-      </div>
+      </div>}
     </div>
   </>);
 }

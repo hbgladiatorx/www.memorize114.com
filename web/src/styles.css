@@ -399,3 +399,10 @@ select{width:auto}
 html[data-qf=dk] :is(.ayah,.ar-inline.qw,.q,.qitem .t,.opt,.mopen,.mwalk,.mverses .ar-op,.dtile i,.mline){word-spacing:.3em}
 .qfont .qfs.dk{word-spacing:.3em}
 .ar-inline.qw{font-family:var(--qf)}
+
+/* Whole sūrah in muṣḥaf lines: each line justified edge to edge, sized so the longest fits */
+.spages{font-size:calc(var(--pfs,30px)*var(--qfs));line-height:var(--qlh);max-width:640px;margin:0 auto}
+.spage .pline{display:flex;justify-content:space-between;align-items:baseline;white-space:nowrap;min-height:1em}
+.spage.centred .pline{justify-content:center;gap:.3em}
+.spage .pline .v{display:contents}
+.spage .pline .num{font-size:.85em}
