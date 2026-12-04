@@ -3,7 +3,7 @@ import { toAr } from '../lib/arabic.js';
 import { S, prog, persist, logActivity } from '../lib/store.js';
 import { cur, set } from '../lib/cur.js';
 import { t, ts, tq, nn, isAr, rich, richAr } from '../lib/i18n.jsx';
-import { Verse, SurahHead, SectionTag, VerseChips, Meaning, AudioBar, SurahPlayer, ReciteCheck, fadeHidden, Translit } from '../components/quran.jsx';
+import { Verse, SurahHead, SectionTag, VerseChips, Meaning, AudioBar, SurahPlayer, ReciteCheck, fadeHidden, Translit, TajweedBar } from '../components/quran.jsx';
 import { Seg } from '../components/ui.jsx';
 import { SurahPages } from '../components/Mushaf.jsx';
 
@@ -71,6 +71,7 @@ function ReadStep({ s, v, P }) {
       <SectionTag v={v} /><span className="spacer" />
       <span className="tiny faint">{v.dua ? ts(`${v.a} of ${s.v.length}`, `${toAr(v.a)} من ${toAr(s.v.length)}`) : (v.sec ? ts(`Page ${v.p} · `, `الصفحة ${toAr(v.p)} · `) : '') + (v.ls === v.le ? ts(`line ${v.ls}`, `السطر ${toAr(v.ls)}`) : ts(`lines ${v.ls}–${v.le}`, `الأسطر ${toAr(v.ls)}–${toAr(v.le)}`))}</span>
     </div>
+    <TajweedBar s={s} />
     {v.a === 1 && <SurahHead s={s} />}
     <div className="ayah"><Verse v={v} anchor weak={P.miss[v.a]} /></div>
     <Meaning s={s} v={v} />
@@ -148,6 +149,7 @@ function LearnSurah({ s }) {
     </div>
     <div className="card">
       <SurahPlayer s={s} onVerse={(a) => { setPlaying(a); if (a) document.querySelector(`.v[data-a="${a}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }} />
+      <TajweedBar s={s} />
       <SurahHead s={s} />
       {lines ? <SurahPages s={s} refit={f} renderPart={(v, from, to, end) => (
         <span className={playing === v.a ? 'playing' : ''} style={{ display: 'contents' }}>

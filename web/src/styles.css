@@ -406,3 +406,23 @@ html[data-qf=dk] :is(.ayah,.ar-inline.qw,.q,.qitem .t,.opt,.mopen,.mwalk,.mverse
 .spage.centred .pline{justify-content:center;gap:.3em}
 .spage .pline .v{display:contents}
 .spage .pline .num{font-size:.85em}
+/* Tajwīd colours */
+.tj{transition:color .2s}
+.tjbar{margin:6px 0 4px}
+.tjtoggle{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line2);background:var(--paper);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;color:var(--ink2);cursor:pointer}
+.tjtoggle b{font-size:12px;color:var(--ink3,var(--ink2))}
+.tjtoggle.on{border-color:var(--green);background:color-mix(in srgb,var(--green) 8%,var(--paper));color:var(--ink)}
+.tjtoggle.on b{color:var(--green)}
+.tjdots{display:inline-flex;gap:3px}
+.tjdots i{width:9px;height:9px;border-radius:50%;display:block}
+.tjlegend{margin-top:8px;border:1px solid var(--line2);border-radius:14px;padding:8px 10px;background:color-mix(in srgb,var(--paper) 92%,var(--gold-soft))}
+.tjhead{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:0;font:inherit;color:var(--ink);cursor:pointer;text-align:start}
+.tjhead b{font-size:13px}
+.tjhead .tiny{margin-inline-start:auto}
+.tjgroup{margin-top:8px}
+.tjgname{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);margin-bottom:3px}
+.tjrow{display:flex;gap:8px;align-items:flex-start;padding:3px 0}
+.tjrow>i{flex:none;width:14px;height:14px;border-radius:4px;margin-top:3px}
+.tjrow b{font-size:13.5px}
+.tjar{font-family:var(--arui);font-size:14px;margin-left:8px;display:inline-block;color:var(--ink2)}
+@media (min-width:700px){.tjlegend .tjgroup{display:inline-block;vertical-align:top;width:calc(50% - 6px);margin-inline-end:6px}}

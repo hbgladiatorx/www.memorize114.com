@@ -3,8 +3,9 @@
 // Duʿāʾs (n 201+) use the same shape without page data: segments instead of verses.
 import { autoChunks, cueOf } from './arabic.js';
 import { mapWord, smartWords } from './qfont.js';
+import { loadTajweed } from './tajweed.js';
 
-export const D = { index: null, duas: [], basmala: null, src: '', surahs: {}, trs: {}, mode: 'quran', qf: 'hafs' };
+export const D = { index: null, duas: [], basmala: null, src: '', surahs: {}, trs: {}, mode: 'quran', qf: 'hafs', tj: false };
 const pad3 = (n) => String(n).padStart(3, '0');
 
 export async function loadIndex() {
@@ -41,6 +42,7 @@ export async function loadSurah(n) {
     v.ev = s.kind === 'dua' ? null : ev || null;
   });
   await applyFont(s);
+  if (D.tj) await attachTajweed(s);
   D.surahs[n] = s;
   return s;
 }
@@ -65,3 +67,14 @@ export async function setQuranFont(f) {
 
 export const surahMeta = (n) => (isDua(n) ? D.duas.find((d) => d.n === n) : D.index[n - 1]);
 export const meta = surahMeta;
+
+// Tajwīd colour codes per word (see tajweed.js); loaded only while the colours are on.
+async function attachTajweed(s) {
+  if (s.kind === 'dua') return;
+  const tj = await loadTajweed(s.n);
+  s.v.forEach((v) => { v.tj = tj?.[v.a - 1] || null; });
+}
+export async function setTajweed(on) {
+  D.tj = on;
+  if (on) await Promise.all(Object.values(D.surahs).map(attachTajweed));
+}

@@ -19,12 +19,12 @@ const SAMPLE_SMART = '\u200f\ue030\u200f\ue816\u200f\ue245\u200f\ue435 \u200f\ue
 export const qfSample = (f) => (f === 'smart' ? SAMPLE_SMART : SAMPLE.map((w) => mapWord(w, f)).join(' '));
 export const qfontOf = (id) => QFONTS.find((f) => f.id === id) || QFONTS[0];
 
-const MARK = /[ً-ٰٟۖ-ۭـࣰ-ࣲ]/;
-const PAUSE = /[ۖ-ۜ]/g;
-const BASE = { 'ْ': '۟', 'ۡ': 'ْ', 'ٞ': 'ࣰ', 'ٗ': 'ࣱ', 'ٖ': 'ࣲ' };
+const MARK = /[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u08F0-\u08F2]/;
+const PAUSE = /[\u06D6-\u06DC]/g;
+const BASE = { '\u0652': '\u06DF', '\u06E1': '\u0652', '\u065E': '\u08F0', '\u0657': '\u08F1', '\u0656': '\u08F2' };
 // Naskh fonts without the Qurʾānic marks (ʿUthmān Ṭāhā, Ruqʿah): plain tanwīn, no silent
 // circle or small iqlāb mīm; pause marks are moved after the word and drawn by Hafs.
-const NASKH = { 'ࣰ': 'ً', 'ࣱ': 'ٌ', 'ࣲ': 'ٍ', '۟': '', '۠': '', 'ۢ': '', 'ۭ': '', 'ۤ': 'ٓ', 'ۧ': 'ۦ', 'ۨ': '', '۪': '', '۬': '' };
+const NASKH = { '\u08F0': '\u064B', '\u08F1': '\u064C', '\u08F2': '\u064D', '\u06DF': '', '\u06E0': '', '\u06E2': '', '\u06ED': '', '\u06E4': '\u0653', '\u06E7': '', '\u06E8': '', '\u06EA': '', '\u06EC': '' };
 
 // Word-final yāʾ is written without dots in the muṣḥaf; v18 leaves that to its font.
 function dotlessYa(w) {

@@ -8,6 +8,7 @@ import { t, ts, tsq, nn, isAr, fmtDays, rich } from '../lib/i18n.jsx';
 import { RECITERS, verseUrl, claimAudio, releaseAudio } from '../lib/audio.js';
 import { follow, hasTiming } from '../lib/karaoke.js';
 import { Icon, Seg, toast, useScrollActive } from './ui.jsx';
+import { RULES, RULE, GROUPS, splitUnits } from '../lib/tajweed.js';
 
 /* ---------- one verse, word by word ---------- */
 // hidden: Set or (i)=>bool. peekable: tapping a hidden word reveals it in gold.
@@ -33,7 +34,7 @@ export function Verse({ v, hidden, blank, miss, hint, anchor, diff, cur: curIdx,
         const clickable = onWord || (peekable && hid);
         if (clickable) cls.push('tapme');
         const click = onWord ? () => onWord(i) : peekable && hid ? () => setPeek((p) => new Set(p).add(i)) : undefined;
-        return <span key={i}><span className={cls.join(' ')} data-cue={v.cues ? v.cues[i] : ''} onClick={click}>{w}</span>{' '}</span>;
+        return <span key={i}><span className={cls.join(' ')} data-cue={v.cues ? v.cues[i] : ''} onClick={click}>{v.tj && S.settings.tj && !hid ? <TajweedWord w={D.qf === 'smart' ? v.w0[i] : w} code={v.tj[i]} /> : w}</span>{' '}</span>;
       })}
       {!noNum && (v.dua
         // duʿāʾ passages get a plain numbered dot, never the Qurʾān's āyah-end ornament
@@ -42,6 +43,51 @@ export function Verse({ v, hidden, blank, miss, hint, anchor, diff, cur: curIdx,
     </span>
   );
 }
+// A word with each letter unit coloured by its tajwīd rule; colour changes do not break joining.
+function TajweedWord({ w, code }) {
+  if (!code || !/[^.]/.test(code)) return w;
+  const u = splitUnits(w); const out = []; let run = '', rc = '.';
+  const flush = (k) => { if (run) out.push(rc === '.' ? run : <span key={k} className="tj" style={{ color: RULE[rc]?.col }} title={RULE[rc] ? ts(RULE[rc].en, RULE[rc].ar) : ''}>{run}</span>); };
+  u.forEach((x, k) => { const c = code[k] || '.'; if (c !== rc) { flush(k); run = ''; rc = c; } run += x; });
+  flush(u.length);
+  return out;
+}
+
+// Colour key for the tajwīd colours: rules grouped, each with its swatch and what to do.
+export function TajweedLegend({ compact }) {
+  const [open, setOpen] = useState(!compact);
+  return (<div className="tjlegend">
+    <button className="tjhead" onClick={() => setOpen(!open)}>
+      <span className="tjdots">{RULES.filter((r) => !r.hide).map((r) => <i key={r.c} style={{ background: r.col }} />)}</span>
+      <b>{ts('Tajwīd colour key', 'مفتاح ألوان التجويد')}</b><span className="tiny faint">{open ? ts('hide', 'إخفاء') : ts('show', 'إظهار')}</span>
+    </button>
+    {open && GROUPS.map(([g, en, ar]) => (<div key={g} className="tjgroup">
+      <div className="tjgname">{ts(en, ar)}</div>
+      {RULES.filter((r) => r.g === g && !r.hide).map((r) => (
+        <div key={r.c} className="tjrow"><i style={{ background: r.col }} />
+          <div><b style={{ color: r.col }}>{isAr() ? r.ar : r.en}</b>{!isAr() && <span className="tjar" dir="rtl">{r.ar}</span>}
+            <div className="tiny muted">{isAr() ? r.how_ar : r.how}</div></div>
+        </div>))}
+    </div>))}
+    {open && <div className="tiny faint" style={{ marginTop: 6 }}>{t('Ḥafṣ ʿan ʿĀṣim. Rules from the open quran-tajweed annotations (CC BY 4.0). The stopping madd assumes you stop at verse ends.', 'رواية حفص عن عاصم. الأحكام من بيانات quran-tajweed المفتوحة (CC BY 4.0)، والمدّ العارض على افتراض الوقف عند رؤوس الآي.')}</div>}
+  </div>);
+}
+
+// Small on/off switch for the colours, placed beside the text where you recite.
+export function TajweedToggle() {
+  const on = !!S.settings.tj;
+  return <button className={'tjtoggle' + (on ? ' on' : '')} onClick={() => { S.settings.tj = !on; persist('settings'); }}>
+    <span className="tjdots">{['#C1121F', '#C9A227', '#2D9A4B', '#7B2CBF', '#1565C0', '#A3A3A3'].map((c) => <i key={c} style={{ background: c }} />)}</span>
+    {ts('Tajwīd colours', 'ألوان التجويد')}<b>{on ? ts('on', 'مفعّلة') : ts('off', 'متوقفة')}</b>
+  </button>;
+}
+
+// Toggle plus, when on, the colour key (folded to a row of dots until opened).
+export function TajweedBar({ s }) {
+  if (s.kind === 'dua') return null;
+  return <div className="tjbar"><TajweedToggle />{S.settings.tj && <TajweedLegend compact />}</div>;
+}
+
 export const otherVerse = (o) => ({ a: o.a, w: o.w, n: o.w, cues: null, color: '#8E8676' });
 
 export function fadeHidden(v, level, surahN) {

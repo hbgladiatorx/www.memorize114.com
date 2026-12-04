@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Routes, Route, NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import { S, useStore, persist, loadUser, resetSurah, emit } from './lib/store.js';
 import { cur, openSurah } from './lib/cur.js';
-import { D, loadIndex, GUIDED, isDua, setQuranFont } from './lib/data.js';
+import { D, loadIndex, GUIDED, isDua, setQuranFont, setTajweed } from './lib/data.js';
 import { QFONTS, QFAMILY, qfSample } from './lib/qfont.js';
 import { api } from './lib/api.js';
 import { RECITERS, stopAudio } from './lib/audio.js';
@@ -36,7 +36,7 @@ export default function App() {
 
   useEffect(() => {
     (async () => {
-      D.qf = S.settings.qf || 'hafs'; document.documentElement.dataset.qf = D.qf;
+      D.qf = S.settings.qf || 'hafs'; document.documentElement.dataset.qf = D.qf; D.tj = !!S.settings.tj;
       try { await loadIndex(); await openSurah(S.settings.surah || 62); setReady(true); } catch { setFailed(true); }
       loadUser();
     })();
@@ -57,6 +57,7 @@ export default function App() {
     document.documentElement.style.setProperty('--ar-size', S.settings.size + 'px');
     const qf = S.settings.qf || 'hafs'; document.documentElement.dataset.qf = qf;
     if (ready && qf !== D.qf) setQuranFont(qf).then(emit);
+    if (ready && !!S.settings.tj !== D.tj) setTajweed(!!S.settings.tj).then(emit);
     document.title = ar ? 'حِفظ — حفظ القرآن الكريم · memorize114' : 'Memorize 114 — Qurʾān memorisation';
   });
   useEffect(() => { stopAudio(); window.scrollTo(0, 0); }, [loc.pathname]);
@@ -182,6 +183,10 @@ function Settings({ onClose }) {
         <span className="tiny faint">{isAr() ? f.note_ar : f.note}</span>
       </button>))}</div>
     <div className="tiny faint" style={{ marginTop: 4 }}>{t('Changes the Qurʾān text everywhere in the app. Sūrah names and verse numbers stay in Uthmanic Hafs. Duʿāʾs keep their own text.', 'يغيّر خطّ نص القرآن في التطبيق كلّه، وتبقى أسماء السور وأرقام الآيات بخط حفص العثماني، وللأدعية نصّها الخاص.')}</div>
+    <label className="row small" style={{ marginTop: 10 }}>
+      <input type="checkbox" checked={!!st.tj} onChange={(e) => setS('tj', e.target.checked)} />
+      <span>{ts('Tajwīd colours', 'ألوان التجويد')} <span className="tiny faint">{t('— colour each letter by its tajwīd rule, with a colour key above the text', '— تلوين كل حرف بحكمه التجويدي مع مفتاح للألوان فوق النص')}</span></span>
+    </label>
     <div className="hr" />
     <h3>{ts('Recitation', 'التلاوة')}</h3>
     <select value={st.reciter} onChange={(e) => setS('reciter', e.target.value)} style={{ width: '100%' }}>
@@ -208,6 +213,7 @@ function Settings({ onClose }) {
 const CREDITS = [
   ['Qurʾān text and font', 'نصّ القرآن والخط', 'King Fahd Glorious Qurʾān Printing Complex — Uthmanic Hafs script', 'مجمع الملك فهد لطباعة المصحف الشريف — خط حفص العثماني', 'https://qurancomplex.gov.sa'],
   ['Muṣḥaf page and line of every word', 'موضع كل كلمة في صفحات المصحف وسطوره', 'Madīnah muṣḥaf, King Fahd Complex 1441 AH print (604 pages × 15 lines); word positions from the quran-qcf4 data by Mohamad Hajj Rabee (MIT)', 'مصحف المدينة، طبعة مجمع الملك فهد ١٤٤١هـ (٦٠٤ صفحات × ١٥ سطرًا)؛ مواضع الكلمات من بيانات quran-qcf4 لمحمد حاج ربيع (رخصة MIT)', 'https://github.com/MohamadHajjRabee/quran-qcf4'],
+  ['Tajwīd colours', 'ألوان التجويد', 'quran-tajweed annotations by Collin Fair (Ḥafṣ), CC BY 4.0', 'بيانات quran-tajweed لكولن فير (حفص)، برخصة CC BY 4.0', 'https://github.com/cpfair/quran-tajweed'],
   ['Other muṣḥaf fonts', 'خطوط المصحف الأخرى', 'Hafs Smart and ʿUthmān Ṭāhā Naskh — KFGQPC; DigitalKhatt Madina — Amine Anane & Tarteel; Amiri Quran — Khaled Hosny; Aref Ruqaa — Alif Type. The last three under the SIL Open Font License', 'حفص الذكي ونسخ عثمان طه — مجمع الملك فهد؛ الخط الرقمي — أمين عنان وترتيل؛ أميري قرآن — خالد حسني؛ عارف رقعة — ألف تايب. والثلاثة الأخيرة برخصة الخطوط المفتوحة (OFL)', '/fonts/licences/README.txt'],
   ['English translation', 'الترجمة الإنجليزية', 'ʿAlī Qulī Qarāʾī, via Tanzil.net', 'علي قلي قرائي، عبر موقع تنزيل', 'https://tanzil.net/trans/'],
   ['Recitations', 'التلاوات', 'EveryAyah.com — Mishary al-ʿAfāsī, al-Ḥuṣarī, al-Minshāwī', 'موقع EveryAyah — مشاري العفاسي، الحُصَري، المنشاوي', 'https://everyayah.com'],
